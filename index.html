@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administracion de Prestamos</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg">
+    <div class="grain"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <header class="hero">
+    <div class="brand">
+      <img src="logo.png" alt="Logo institucional" class="logo" />
+      <p class="eyebrow">Panel administrativo</p>
+      <h1>Reportes de prestamos de materiales</h1>
+      <p class="sub">Consulta registros, filtra por profesor y genera reportes imprimibles.</p>
+    </div>
+    <div class="hero-card">
+      <div class="auth">
+        <div>
+          <span class="eyebrow">Sesion</span>
+          <p id="auth-status">Sin iniciar</p>
+        </div>
+        <button id="btn-login" class="btn">Iniciar con Google</button>
+        <button id="btn-logout" class="btn ghost hidden">Cerrar sesion</button>
+      </div>
+      <div class="stat">
+        <span>Registros</span>
+        <strong id="stat-total">0</strong>
+      </div>
+      <div class="stat">
+        <span>Primaria</span>
+        <strong id="stat-primaria">0</strong>
+      </div>
+      <div class="stat">
+        <span>Secundaria</span>
+        <strong id="stat-secundaria">0</strong>
+      </div>
+      <button id="btn-print" class="btn">Imprimir reporte</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="print-header">
+      <img src="logo.png" alt="Logo institucional" class="logo print-logo" />
+      <div>
+        <h2>Reporte de prestamos</h2>
+        <p id="print-date"></p>
+      </div>
+    </section>
+    <section class="controls">
+      <div class="control">
+        <label for="filter-profesor">Profesor</label>
+        <select id="filter-profesor">
+          <option value="">Todos</option>
+          <option value="Luis Alfonso Martinez Alfaro">Luis Alfonso Martinez Alfaro</option>
+          <option value="Saul Francisco Alejandre Cuevas">Saul Francisco Alejandre Cuevas</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="filter-estado">Estado recepcion</label>
+        <select id="filter-estado">
+          <option value="">Todos</option>
+          <option value="Completo">Completo</option>
+          <option value="Incompleto">Incompleto</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="filter-text">Buscar</label>
+        <input id="filter-text" type="search" placeholder="Grupo, proyecto, responsable..." />
+      </div>
+      <div class="control">
+        <label for="filter-responsable">Responsable</label>
+        <input id="filter-responsable" type="search" list="responsables-list" placeholder="Nombre del responsable" />
+        <datalist id="responsables-list"></datalist>
+      </div>
+      <div class="control">
+        <label for="filter-date">Fecha</label>
+        <input id="filter-date" type="date" />
+      </div>
+      <div class="control">
+        <label for="filter-alerts">Alertas</label>
+        <select id="filter-alerts">
+          <option value="">Todas</option>
+          <option value="solo">Solo con observaciones</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="filter-report">Reporte por</label>
+        <select id="filter-report">
+          <option value="">Sin agrupar</option>
+          <option value="kitId">Kit</option>
+          <option value="mesa">Mesa</option>
+          <option value="grupo">Grupo</option>
+        </select>
+      </div>
+      <button id="btn-refresh" class="btn ghost">Actualizar</button>
+    </section>
+
+    <section class="alerts">
+      <h2>Observaciones recientes</h2>
+      <div id="alerts-list" class="alerts-list"></div>
+    </section>
+
+    <section class="table-section print-summary">
+      <div class="table-head">
+        <h2>Resumen para impresion</h2>
+        <p id="summary-count">0 registros</p>
+      </div>
+      <div class="summary-meta">
+        <p id="summary-date"></p>
+        <p id="summary-filters"></p>
+      </div>
+      <div class="summary-stats">
+        <div>
+          <span>Total</span>
+          <strong id="summary-total">0</strong>
+        </div>
+        <div>
+          <span>Primaria</span>
+          <strong id="summary-primaria">0</strong>
+        </div>
+        <div>
+          <span>Secundaria</span>
+          <strong id="summary-secundaria">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-section" id="records-section">
+      <div class="table-head">
+        <h2>Registros</h2>
+        <p id="table-count">0 resultados</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Profesor</th>
+              <th>Nivel</th>
+              <th>Grupo</th>
+              <th>Proyecto</th>
+              <th>Responsable</th>
+              <th>Kit</th>
+              <th>Recepcion</th>
+              <th>Devolucion</th>
+              <th>Observaciones</th>
+              <th>Materiales</th>
+              <th class="col-actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section hidden" id="group-section">
+      <div class="table-head">
+        <h2 id="group-title">Reporte agrupado</h2>
+        <p id="group-count">0 grupos</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Valor</th>
+              <th>Registros</th>
+              <th>Proyectos</th>
+              <th>Responsables</th>
+              <th>Observaciones</th>
+            </tr>
+          </thead>
+          <tbody id="group-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section hidden report-panel" id="report-panel">
+      <div class="table-head">
+        <div class="report-header">
+          <img src="logo.png" alt="Logo institucional" class="logo print-logo" />
+          <div>
+            <h2 id="report-title">Detalle del reporte</h2>
+            <p id="report-meta"></p>
+            <p id="report-extra"></p>
+          </div>
+        </div>
+        <button id="btn-print-selected" class="btn">Imprimir seleccionado</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Profesor</th>
+              <th>Grupo</th>
+              <th>Asignatura</th>
+              <th>Proyecto</th>
+              <th>Responsable</th>
+              <th>Kit</th>
+              <th>Mesa</th>
+              <th>Recepcion</th>
+              <th>Devolucion</th>
+            </tr>
+          </thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <template id="alert-item">
+    <div class="alert-card">
+      <div>
+        <p class="alert-title"></p>
+        <p class="alert-meta"></p>
+      </div>
+      <span class="alert-chip">Observacion</span>
+    </div>
+  </template>
+
+  <template id="row-item">
+    <tr>
+      <td data-field="fecha"></td>
+      <td data-field="profesor"></td>
+      <td data-field="nivel"></td>
+      <td data-field="grupo"></td>
+      <td data-field="proyecto"></td>
+      <td data-field="responsable"></td>
+      <td data-field="kit"></td>
+      <td data-field="recibir"></td>
+      <td data-field="devolver"></td>
+      <td data-field="observaciones"></td>
+      <td data-field="materiales"></td>
+      <td data-field="acciones" class="col-actions"></td>
+    </tr>
+  </template>
+
+  <template id="group-item">
+    <tr>
+      <td data-field="valor"></td>
+      <td data-field="total"></td>
+      <td data-field="proyectos"></td>
+      <td data-field="responsables"></td>
+      <td data-field="observaciones"></td>
+    </tr>
+  </template>
+
+  <template id="report-record">
+    <tr class="report-main">
+      <td data-field="fecha"></td>
+      <td data-field="profesor"></td>
+      <td data-field="grupo"></td>
+      <td data-field="asignatura"></td>
+      <td data-field="proyecto"></td>
+      <td data-field="responsable"></td>
+      <td data-field="kit"></td>
+      <td data-field="mesa"></td>
+      <td data-field="recibir"></td>
+      <td data-field="devolver"></td>
+    </tr>
+    <tr class="report-detail">
+      <td colspan="10">
+        <div class="detail-line"><strong>Materiales:</strong> <span data-field="materiales"></span></div>
+        <div class="detail-line"><strong>Observaciones:</strong> <span data-field="observaciones"></span></div>
+      </td>
+    </tr>
+  </template>
+
+  <audio id="collect-sound" src="collect.mp3" preload="auto"></audio>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
